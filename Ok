@@ -1,0 +1,676 @@
+local OrionLib = loadstring(game:HttpGet(('https://[Log in to view URL]')))()
+
+local Window = OrionLib:MakeWindow({
+    Name = "Alpha Gui V9",
+    HidePremium = false,
+    SaveConfig = true,
+    ConfigFolder = "AlphaGuiV9"
+})
+
+local InfoTab = Window:MakeTab({
+    Name = "Info",
+    Icon = "rbxassetid://1",
+    PremiumOnly = false
+})
+
+local Section = InfoTab:AddSection({
+    Name = "Info"
+})
+
+local playerName = game.Players.LocalPlayer.Name
+
+InfoTab:AddButton({
+    Name = "Welcome " .. playerName .. "! This is best script for bear alpha!",
+    Callback = function()
+    end
+})
+
+InfoTab:AddButton({
+    Name = "Infinite Yield",
+    Callback = function()
+        loadstring(game:HttpGet('https://[Log in to view URL]'))()
+    end    
+})
+
+-- Main Tab
+local MainTab = Window:MakeTab({
+    Name = "Main",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
+})
+
+-- Bear Tab
+local BearTab = Window:MakeTab({
+    Name = "Bear",
+    Icon = "rbxassetid://17868011535",
+    PremiumOnly = false
+})
+
+-- Survivor Tab
+local SurvivorTab = Window:MakeTab({
+    Name = "Survivor",
+    Icon = "rbxassetid://1249536826",
+    PremiumOnly = false
+})
+
+-- Badges Tab
+local BadgesTab = Window:MakeTab({
+    Name = "Badges",
+    Icon = "rbxassetid://24985816",
+    PremiumOnly = false
+})
+
+-- Event Tab
+local EventTab = Window:MakeTab({
+    Name = "Event",
+    Icon = "rbxassetid://24985816",
+    PremiumOnly = false
+})
+
+BadgesTab:AddButton({
+    Name = "Afrocity Code",
+    Callback = function()
+LocalPlayer = game.GetService(game, 'Players').LocalPlayer
+
+Code = ''
+Random = Random.new(LocalPlayer.UserId + 59102)
+
+for Morse = 1, 8 do
+Code = Code .. tostring(Random:NextInteger(0,9)) end
+
+setclipboard(Code)
+    end    
+})
+
+-- Puzzle ESP
+local puzzleESPEnabled = false
+local puzzleESPObjects = {}
+-- Add ESP to a part
+local function addPuzzleESP(part, color)
+	if part:FindFirstChild("PuzzleESP") then return end
+
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "PuzzleESP"
+	highlight.FillColor = color
+  highlight.OutlineTransparency = 1
+	highlight.Parent = part
+
+	table.insert(puzzleESPObjects, highlight)
+end
+
+-- Remove all puzzle ESP
+local function clearPuzzleESP()
+	for _, esp in pairs(puzzleESPObjects) do
+		if esp and esp.Parent then
+			esp:Destroy()
+		end
+	end
+	table.clear(puzzleESPObjects)
+end
+
+-- Apply ESP to puzzles
+local function applyPuzzleESP()
+	local Map = workspace:FindFirstChild("Map")
+	if not Map then return end
+
+	-- Color Code
+	local ColorCode = Map:FindFirstChild("ColorCode")
+	if ColorCode then
+		if ColorCode:FindFirstChild("Base") then
+			addPuzzleESP(ColorCode.Base, Color3.fromRGB(0, 255, 255))
+		end
+
+		local codePos = ColorCode:FindFirstChild("CodePositions")
+		if codePos and codePos:FindFirstChild("Clue") then
+			addPuzzleESP(codePos.Clue, Color3.fromRGB(0, 255, 255))
+codePos.Clue.Transparency = 0
+		end
+	end
+
+	-- Cheese Altar
+	local Altar = Map:FindFirstChild("CheeseAltar")
+	if Altar then
+		if Altar:FindFirstChild("Base") then
+			addPuzzleESP(Altar.Base, Color3.fromRGB(255, 170, 0))
+		end
+
+		local Items = Altar:FindFirstChild("Items")
+		if Items then
+			addPuzzleESP(Items.Item, Color3.fromRGB(255, 170, 0))
+		end
+	end
+
+	-- Wire Puzzle
+	for _, wire in pairs(Map:GetChildren()) do
+		if wire.Name == "Wire" then
+			addPuzzleESP(wire, Color3.fromRGB(255, 0, 0))
+		end
+	end
+
+    	-- Memory
+	local Memory = Map:FindFirstChild("RootPart")
+	if Memory then
+		if Memory:FindFirstChild("Base") then
+			addPuzzleESP(Memory.Base, Color3.fromRGB(255, 170, 0))
+		end
+
+		local Item = Memory:FindFirstChild("Item")
+		if Items then
+			addPuzzleESP(Item.Item, Color3.fromRGB(255, 170, 0))
+		end
+	end
+end
+SurvivorTab:AddToggle({
+	Name = "Puzzle ESP",
+	Default = false,
+	Callback = function(state)
+		puzzleESPEnabled = state
+
+		if state then
+			task.spawn(function()
+				while puzzleESPEnabled do
+					applyPuzzleESP()
+					task.wait(1)
+				end
+			end)
+		else
+			clearPuzzleESP()
+		end
+	end
+})
+
+-- Variables for hitbox modification
+local hitboxSizeValue = 10
+local hitboxExpanded = false
+
+-- Function to modify hitboxes
+local function modifyHitboxes(expand)
+    for _, player in pairs(game.Players:GetPlayers()) do
+        if player ~= game.Players.LocalPlayer and player.Character then
+            local root = player.Character:FindFirstChild("HumanoidRootPart")
+            if root then
+                if expand then
+                    root.Size = Vector3.new(
+                        hitboxSizeValue,
+                        hitboxSizeValue,
+                        hitboxSizeValue
+                    )
+                    root.Transparency = 0.5
+                    root.CanCollide = false
+                else
+                    root.Size = Vector3.new(2, 2, 1)
+                    root.Transparency = 0
+                end
+            end
+        end
+    end
+end
+
+BearTab:AddTextbox({
+    Name = "Hitbox Size (min 3)",
+    Default = tostring(hitboxSizeValue),
+    TextDisappear = false,
+    Callback = function(text)
+        local value = tonumber(text)
+
+        if not value then
+            OrionLib:MakeNotification({
+                Name = "Hitbox",
+                Content = "Please enter a number",
+                Time = 3
+            })
+            return
+        end
+
+        -- clamp to minimum 3
+        value = math.max(3, math.floor(value))
+        hitboxSizeValue = value
+
+        -- re-apply if already enabled
+        if hitboxExpanded then
+            modifyHitboxes(true)
+        end
+    end
+})
+
+BearTab:AddToggle({
+    Name = "Hitbox Expand",
+    Default = false,
+    Callback = function(state)
+        hitboxExpanded = state
+        modifyHitboxes(hitboxExpanded)
+    end
+})
+
+local autoColorCodeEnabled = false
+local solving = false
+
+SurvivorTab:AddToggle({
+	Name = "Auto Color Code Puzzle",
+	Default = false,
+	Callback = function(state)
+		autoColorCodeEnabled = state
+
+		if state then
+			OrionLib:MakeNotification({
+				Name = "Color Code Puzzle",
+				Content = "Starting puzzle solver...",
+				Image = "rbxassetid://4483345998",
+				Time = 3
+			})
+
+			task.spawn(function()
+				-- Wait for new structure
+				local Map = workspace:WaitForChild("Map")
+				local ColorCode = Map:WaitForChild("ColorCode")
+
+				local ButtonsFolder = ColorCode
+					:WaitForChild("Base")
+					:WaitForChild("Buttons")
+
+				local ClueFrame = ColorCode
+					:WaitForChild("CodePositions")
+					:WaitForChild("Clue")
+					:WaitForChild("Note")
+					:WaitForChild("Frame")
+
+				solving = true
+
+				while autoColorCodeEnabled and solving do
+					for i = 1, 4 do
+						if not autoColorCodeEnabled then break end
+
+						local button = ButtonsFolder:FindFirstChild(tostring(i))
+						local clue = ClueFrame:FindFirstChild(tostring(i))
+
+						if button and clue then
+							local buttonLabel =
+								button:FindFirstChild("Note")
+								and button.Note:FindFirstChild("Label")
+
+							local clickDetector = button:FindFirstChildOfClass("ClickDetector")
+
+							if buttonLabel and clickDetector then
+								while autoColorCodeEnabled and buttonLabel.Text ~= clue.Text do
+									fireclickdetector(clickDetector)
+									task.wait(0.2)
+								end
+							end
+						end
+					end
+					task.wait(0.5)
+				end
+				solving = false
+			end)
+		else
+			solving = false
+		end
+	end
+})
+
+-- Bear Tab: Bring Survivors Toggle
+local bringSurvivorsEnabled = false
+BearTab:AddToggle({
+    Name = "Bring Survivors",
+    Default = false,
+    Callback = function(state)
+        bringSurvivorsEnabled = state
+        if bringSurvivorsEnabled then
+            spawn(function()
+                while bringSurvivorsEnabled do
+                    for _, player in pairs(game.Players:GetPlayers()) do
+                        if player.Team and player.Team.Name == "Survivors" and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                            local rootPart = game.Players.LocalPlayer.Character.Torso
+                            player.Character:SetPrimaryPartCFrame(rootPart.CFrame + Vector3.new(0, 5, 0))
+                        end
+                    end
+                    wait(0.5)
+                end
+            end)
+        end
+    end
+})
+
+-- Survivor Tab: Auto Wire PuzzleToggle
+local survivorAutoPuzzleEnabled = false
+SurvivorTab:AddToggle({
+    Name = "Auto Wire Puzzle",
+    Default = false,
+    Callback = function(state)
+        survivorAutoPuzzleEnabled = state
+        if survivorAutoPuzzleEnabled then
+            spawn(function()
+    while survivorAutoPuzzleEnabled do
+        local Map = workspace:FindFirstChild("Map")
+        if not Map then task.wait(1) continue end
+
+        for _, wireModel in ipairs(Map:GetChildren()) do
+            if not survivorAutoPuzzleEnabled then break end
+            if wireModel.Name ~= "Wire" then continue end
+
+            local wiresFolder = wireModel:FindFirstChild("Wires")
+            if not wiresFolder then continue end
+
+            for _, wirePart in ipairs(wiresFolder:GetChildren()) do
+                if not survivorAutoPuzzleEnabled then break end
+                if not wirePart:IsA("BasePart") then continue end
+
+                local clickDetector = wirePart:FindFirstChildOfClass("ClickDetector")
+                if not clickDetector then continue end
+
+                local startColor = wirePart.Color
+
+                -- Click until the wire changes color
+                local safety = 0
+                while survivorAutoPuzzleEnabled
+                    and wirePart.Parent
+                    and wirePart.Color == startColor
+                    and safety < 20 do
+
+                    fireclickdetector(clickDetector)
+                    safety += 1
+                    task.wait(0.15)
+                end
+            end
+        end
+
+        task.wait(0.5)
+    end
+end)
+        end
+    end
+})
+
+-- Main Tab: Toggle ESP
+local espEnabled = false
+
+MainTab:AddToggle({
+    Name = "Toggle ESP",
+    Default = false,
+    Callback = function(state)
+        espEnabled = state
+        
+        if espEnabled then
+            task.spawn(function()
+                while espEnabled do
+                    for _, p in pairs(game.Players:GetPlayers()) do
+                        if p ~= game.Players.LocalPlayer and p.Character and p.Character:FindFirstChild("Head") then
+                            local char = p.Character
+                            local head = char.Head
+                            local humanoid = char:FindFirstChildOfClass("Humanoid")
+                            local box = char:FindFirstChild("ESPBox")
+                            if not box then
+                                box = Instance.new("BoxHandleAdornment")
+                                box.Name = "ESPBox"
+                                box.Adornee = char
+                                box.Size = Vector3.new(4, 6, 4)
+                                box.AlwaysOnTop = true
+                                box.ZIndex = 10
+                                box.Transparency = 0.5
+                                box.Parent = char
+                            end
+                            box.Color3 = p.TeamColor.Color
+                            local billboard = head:FindFirstChild("ESPNameTag")
+                            local label
+                            
+                            if not billboard then
+                                billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPNameTag"
+                                billboard.Size = UDim2.new(0, 200, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 3, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = head
+
+                                label = Instance.new("TextLabel")
+                                label.Name = "TagLabel"
+                                label.Size = UDim2.new(1, 0, 1, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextScaled = true
+                                label.Font = Enum.Font.SourceSansBold
+                                label.TextColor3 = Color3.new(1, 1, 1)
+                                label.TextStrokeTransparency = 0 
+                                label.TextStrokeColor3 = Color3.new(0, 0, 0)
+                                label.Parent = billboard
+                            else
+                                label = billboard:FindFirstChild("TagLabel")
+                            end
+                            if label then
+                                local hp = humanoid and math.floor(humanoid.Health) or 0
+                                local team = p.Team and p.Team.Name or "NoTeam"
+                                label.Text = string.format("Name: %s (%s)\nHP: %d", p.Name, team, hp)
+                            end
+                        end
+                    end
+                    task.wait(1)
+                end
+            end)
+        else
+            for _, p in pairs(game.Players:GetPlayers()) do
+                if p.Character then
+                    if p.Character:FindFirstChild("ESPBox") then
+                        p.Character.ESPBox:Destroy()
+                    end
+                    if p.Character:FindFirstChild("Head") and p.Character.Head:FindFirstChild("ESPNameTag") then
+                        p.Character.Head.ESPNameTag:Destroy()
+                    end
+                end
+            end
+        end
+    end
+})
+
+local infStaminaEnabled = false
+
+SurvivorTab:AddToggle({
+    Name = "Infinite Stamina",
+    Default = false,
+    Callback = function(state)
+        infStaminaEnabled = state
+
+        if state then
+            task.spawn(function()
+                local sprintModule
+
+                for _, v in ipairs(getloadedmodules()) do
+                    local ok, mod = pcall(require, v)
+
+                    if ok and type(mod) == "table" then
+                        if rawget(mod, "Current")
+                        and rawget(mod, "SprintAction")
+                        and rawget(mod, "SprintStats") then
+                            sprintModule = mod
+                            break
+                        end
+                    end
+                end
+
+                if not sprintModule then
+                    return
+                end
+
+                while infStaminaEnabled do
+                    pcall(function()
+                        sprintModule.Current.Value =
+                            sprintModule.SprintStats.Stamina.Max
+                    end)
+                    task.wait(1)
+                end
+            end)
+        end
+    end
+})
+
+local QuidzTrackerEnabled = false
+local QuidzTrackerGui = nil
+
+MainTab:AddToggle({
+    Name = "Quidz Stats",
+    Default = false,
+    Callback = function(state)
+        QuidzTrackerEnabled = state
+
+        if state then
+            task.spawn(function()
+
+                local players = game:GetService("Players")
+                local lplr = players.LocalPlayer
+
+                local moneyLabel = lplr.PlayerGui.GameUI.LeftHandButtons.MoneyDisplay.Label
+
+                local function parseNumber(text)
+                    local cleaned = text:gsub("[^%d%.]", "")
+                    return tonumber(cleaned) or 0
+                end
+
+                local startMoney = parseNumber(moneyLabel.Text)
+                local startTime = os.time()
+
+                QuidzTrackerGui = Instance.new("ScreenGui")
+                QuidzTrackerGui.Name = "QuidzTrackerGui"
+                QuidzTrackerGui.ResetOnSpawn = false
+                QuidzTrackerGui.Parent = lplr.PlayerGui
+
+                local mainFrame = Instance.new("Frame")
+                mainFrame.Size = UDim2.new(0, 240, 0, 110)
+                mainFrame.Position = UDim2.new(0, 10, 0.4, 0)
+                mainFrame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+                mainFrame.BackgroundTransparency = 0.2
+                mainFrame.BorderSizePixel = 0
+                mainFrame.Parent = QuidzTrackerGui
+
+                Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0,8)
+
+                local function createLabel(y, color, text)
+                    local label = Instance.new("TextLabel")
+                    label.Size = UDim2.new(1,-20,0,25)
+                    label.Position = UDim2.new(0,10,0,y)
+                    label.BackgroundTransparency = 1
+                    label.TextColor3 = color
+                    label.Font = Enum.Font.SourceSansBold
+                    label.TextSize = 17
+                    label.TextXAlignment = Enum.TextXAlignment.Left
+                    label.Text = text
+                    label.Parent = mainFrame
+                    return label
+                end
+
+                local timerLabel = createLabel(5, Color3.fromRGB(255,255,255), "Timer: 00:00:00")
+                local earnedLabel = createLabel(35, Color3.fromRGB(85,255,127), "Earned: 0")
+                local speedLabel = createLabel(65, Color3.fromRGB(255,212,42), "Speed: 0/sec")
+
+                local function formatTime(seconds)
+                    local h = math.floor(seconds / 3600)
+                    local m = math.floor((seconds % 3600) / 60)
+                    local s = math.floor(seconds % 60)
+                    return string.format("%02d:%02d:%02d", h, m, s)
+                end
+
+                while QuidzTrackerEnabled and QuidzTrackerGui and QuidzTrackerGui.Parent do
+                    local elapsedTime = math.max(os.time() - startTime, 1)
+
+                    local currentMoney = parseNumber(moneyLabel.Text)
+                    local totalEarned = currentMoney - startMoney
+
+                    if totalEarned < 0 then
+                        startMoney = currentMoney
+                        totalEarned = 0
+                    end
+
+                    local perSecond = totalEarned / elapsedTime
+
+                    timerLabel.Text = "Timer: "..formatTime(elapsedTime)
+                    earnedLabel.Text = "Earned: "..math.floor(totalEarned)
+                    speedLabel.Text = string.format("Speed: %.1f/sec", perSecond)
+
+                    task.wait(0.1)
+                end
+            end)
+        else
+            if QuidzTrackerGui then
+                QuidzTrackerGui:Destroy()
+                QuidzTrackerGui = nil
+            end
+        end
+    end
+})
+
+EventTab:AddToggle({
+    Name = "Cake ESP",
+    Default = false,
+    Callback = function(state)
+        CakeESPEnabled = state
+
+        if state then
+            task.spawn(function()
+                local coreGui = game:GetService('CoreGui')
+                local espFolder = coreGui:FindFirstChild("CakeESPFolder") or Instance.new("Folder", coreGui)
+                espFolder.Name = "CakeESPFolder"
+
+                local function applyESP(part, color)
+                    if part:FindFirstChild("CakeHighlight") then return end
+                    
+                    local hl = Instance.new("Highlight", part)
+                    hl.Name = "CakeHighlight"
+                    hl.FillColor = color
+                    hl.FillTransparency = 0.5
+                    hl.OutlineColor = Color3.new(1, 1, 1)
+                    hl.OutlineTransparency = 0
+                    
+                    local bb = Instance.new("BillboardGui", espFolder)
+                    bb.Name = "CakeBillboard"
+                    bb.AlwaysOnTop = true
+                    bb.Size = UDim2.new(0, 80, 0, 20)
+                    bb.StudsOffset = Vector3.new(0, 3, 0)
+                    bb.Adornee = part
+                    
+                    local tl = Instance.new("TextLabel", bb)
+                    tl.Size = UDim2.new(1, 0, 1, 0)
+                    tl.BackgroundTransparency = 1
+                    tl.Text = part.Name
+                    tl.TextColor3 = color
+                    tl.TextSize = 14
+                    tl.Font = Enum.Font.SourceSansBold
+                    
+                    part.AncestryChanged:Connect(function(_, parent)
+                        if not parent then bb:Destroy() end
+                    end)
+                end
+
+                while CakeESPEnabled do
+                    for _, obj in ipairs(workspace:GetDescendants()) do
+                        if not CakeESPEnabled then break end
+                        
+                        if obj:IsA("Model") and (obj.Name == "CakePink" or obj.Name == "CakeRed") then
+                            local cakePart = obj:FindFirstChild("Pink") or obj:FindFirstChild("Red")
+                            if cakePart and cakePart:IsA("BasePart") then
+                                local isPink = (obj.Name == "CakePink")
+                                local color = isPink and Color3.fromRGB(255, 105, 180) or Color3.fromRGB(255, 0, 0)
+                                
+                                applyESP(cakePart, color)
+                            end
+                        end
+                    end
+                    task.wait(1)
+                end
+            end)
+        else
+            local coreGui = game:GetService('CoreGui')
+            local espFolder = coreGui:FindFirstChild("CakeESPFolder")
+            if espFolder then
+                espFolder:Destroy()
+            end
+            
+            for _, obj in ipairs(workspace:GetDescendants()) do
+                if obj:IsA("Model") and (obj.Name == "CakePink" or obj.Name == "CakeRed") then
+                    local cakePart = obj:FindFirstChild("Pink") or obj:FindFirstChild("Red")
+                    if cakePart then
+                        local hl = cakePart:FindFirstChild("CakeHighlight")
+                        if hl then hl:Destroy() end
+                    end
+                end
+            end
+        end
+    end
+})
+
+OrionLib:Init()
